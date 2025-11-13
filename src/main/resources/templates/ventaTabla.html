@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar Ventas - Kerubines App</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/ventaTabla.css}">
+    <link rel="stylesheet" th:href="@{/css/ventaTabla-modern.css}">
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+    <div class="header-left">
+        <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <h1 class="logo"><a href="/">Kerubines App</a></h1>
+    </div>
+    <div class="header-right">
+        <div class="user-menu">
+            <button class="user-button" id="userButton">
+                <svg class="user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6,9 12,15 18,9"></polyline>
+                </svg>
+            </button>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <form th:action="@{/logout}" method="post" style="margin: 0; padding: 0;">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <button type="submit" class="dropdown-item logout">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16,17 21,12 16,7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        Cerrar Sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+        <!-- Venta Section -->
+        <div class="nav-section">
+            <button class="nav-item nav-toggle active" data-target="ventaSubmenu">
+                <div class="nav-item-content">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3h18v18H3zM9 9h6v6H9z"></path>
+                    </svg>
+                    <span>Venta</span>
+                </div>
+                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform: rotate(90deg);">
+                    <polyline points="9,18 15,12 9,6"></polyline>
+                </svg>
+            </button>
+            <div class="nav-submenu active" id="ventaSubmenu">
+                <a href="#" class="nav-subitem" th:href="@{/venta/crear}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Crear
+                </a>
+                <a href="#" class="nav-subitem active" th:href="@{/venta/administrar}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                    Administrar
+                </a>
+            </div>
+        </div>
+        <!-- Usuarios Section -->
+        <div class="nav-section">
+            <button class="nav-item nav-toggle" data-target="usuariosSubmenu">
+                <div class="nav-item-content">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Usuarios</span>
+                </div>
+                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9,18 15,12 9,6"></polyline>
+                </svg>
+            </button>
+            <div class="nav-submenu" id="usuariosSubmenu">
+                <a href="#" class="nav-subitem" th:href="@{/registro}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Crear
+                </a>
+                <a href="#" class="nav-subitem" th:href="@{/usuarios/administrar}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                    Administrar
+                </a>
+            </div>
+        </div>
+        <!-- Productos Section -->
+        <div class="nav-section">
+            <button class="nav-item nav-toggle" data-target="productosSubmenu">
+                <div class="nav-item-content">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span>Productos</span>
+                </div>
+                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9,18 15,12 9,6"></polyline>
+                </svg>
+            </button>
+            <div class="nav-submenu" id="productosSubmenu">
+                <a href="#" class="nav-subitem" th:href="@{/productos/crear}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Crear
+                </a>
+                <a href="#" class="nav-subitem" th:href="@{/productos/administrar}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                    Administrar
+                </a>
+            </div>
+        </div>
+
+        <!-- Gastos Section -->
+        <div class="nav-section">
+            <button class="nav-item nav-toggle" data-target="gastosSubmenu">
+                <div class="nav-item-content">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 12h.01"></path>
+                        <path d="M2 10h20"></path>
+                    </svg>
+                    <span>Gastos</span>
+                </div>
+                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9,18 15,12 9,6"></polyline>
+                </svg>
+            </button>
+            <div class="nav-submenu" id="gastosSubmenu">
+                <a href="#" class="nav-subitem" th:href="@{/gastos/crear}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Crear
+                </a>
+                <a href="#" class="nav-subitem" th:href="@{/gastos/administrar}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                    Administrar
+                </a>
+            </div>
+        </div>
+
+    </nav>
+</aside>
+<!-- Main Content -->
+<main class="main-content" id="mainContent">
+    <div class="container-fluid">
+        <!-- Título de la página -->
+        <div class="page-header">
+            <div class="page-title-section">
+                <h2 class="page-title">Administración de Ventas</h2>
+                <p class="page-subtitle">Gestiona y supervisa todas las ventas registradas en el sistema.</p>
+            </div>
+            <div class="page-actions">
+                <a href="#" th:href="@{/venta/crear}" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Nueva Venta
+                </a>
+            </div>
+        </div>
+        <!-- Filtros y estadísticas -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3h18v18H3zM9 9h6v6H9z"></path>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number" id="totalSales">0</h3>
+                    <p class="stat-label">Total Ventas</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number" id="totalRevenue">$0.00</h3>
+                    <p class="stat-label">Ingresos Diarios</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number" id="todaySales">0</h3>
+                    <p class="stat-label">Ventas Hoy</p>
+                </div>
+            </div>
+        </div>
+        <!-- Filtros -->
+        <div class="filters-container">
+            <div class="filter-group">
+                <label for="dateFilter">Filtrar por fecha:</label>
+                <select id="dateFilter" class="filter-select">
+                    <option value="all">Hoy</option>
+                    <option value="week">Esta semana</option>
+                    <option value="month">Este mes</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="paymentFilter">Tipo de venta:</label>
+                <select id="paymentFilter" class="filter-select">
+                    <option value="all">Todos los tipos</option>
+                    <option value="efectivo">Efectivo</option>
+                    <option value="transferencia">Transferencia</option>
+                    <option value="tarjeta">Tarjeta</option>
+                </select>
+            </div>
+        </div>
+        <!-- Barra de búsqueda -->
+        <div class="search-bar-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar por ID, cliente, teléfono, usuario...">
+            <button class="search-button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+        </div>
+        <!-- Contenedor de la tabla mejorado -->
+        <div class="table-container">
+            <div class="table-header">
+                <h6>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+                        <path d="M3 3h18v18H3zM9 9h6v6H9z"></path>
+                    </svg>
+                    Registro de Ventas
+                </h6>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                    <tr>
+                        <th data-column="fecha">
+                            Fecha
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="tipoVenta">
+                            Tipo de Venta
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="total">
+                            Total
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="idUsuario">
+                            Vendedor
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="productos">
+                            Productos
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="telefono">
+                            Teléfono
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="cliente">
+                            Cliente
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="modalidadVenta">
+                            Modalidad
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    <!-- Datos de ventas desde la base de datos -->
+                    <tr th:each="venta : ${ventaTabla}" class="data-row">
+                        <td class="sale-date" th:text="${#temporals.format(venta.Date, 'dd/MM/yy HH:mm')}">Fecha</td>
+                        <td>
+                            <span class="payment-badge" th:classappend="'payment-' + ${#strings.toLowerCase(venta.tipoDeVenta)}" th:text="${venta.tipoDeVenta}">Tipo de Venta</span>
+                        </td>
+                        <td class="sale-total" th:text="'$' + ${venta.total}">Total</td>
+                        <td class="sale-user" th:text="${venta.usuarioVenta.nombre}">Vendedor</td>
+                        <td class="products-list">
+                            <!-- Adaptación para la nueva entidad ItemVenta -->
+                            <ul class="product-items-list">
+                                <li th:each="itemVenta : ${venta.items}" class="product-item">
+                                    <span th:text="${itemVenta.producto.nombreProducto}">Nombre Producto</span>
+                                    <span th:text="' (' + ${itemVenta.cantidad} + ' unidades)'"> (X unidades)</span>
+                                </li>
+                            </ul>
+                        </td>
+                        <td class="sale-phone" th:text="${venta.numeroCliente}">Teléfono</td>
+                        <td class="sale-client" th:text="${venta.nombreCliente}">Cliente</td>
+                        <td>
+                            <span class="modalidad-badge"
+                                  th:classappend="'modalidad-' + ${#strings.toLowerCase(venta.modalidadVenta)}"
+                                  th:text="${venta.modalidadVenta}">
+                                Modalidad
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn btn-view" th:onclick="'viewSaleDetails(' + ${venta.idVenta} + ')'" data-tooltip="Ver detalles">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                                <a th:href="@{/venta/editar/{id}(id=${venta.idVenta})}" class="action-btn btn-edit" data-tooltip="Editar">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                </a>
+                                <a th:href="@{/venta/eliminar/{id}(id=${venta.idVenta})}" class="action-btn btn-delete" 
+                                onclick="return confirm('¿Estás seguro de que deseas eliminar esta venta? Esta acción no se puede deshacer.');" 
+                                data-tooltip="Eliminar">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 6h18"></path>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Paginación -->
+        <div class="pagination-container">
+            <button class="pagination-button" id="prevPage">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                Anterior
+            </button>
+            <div class="page-numbers" id="pageNumbers">
+                <!-- Los números de página se generarán con JavaScript -->
+            </div>
+            <button class="pagination-button" id="nextPage">
+                Siguiente
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </div>
+    </div>
+</main>
+<!-- Overlay for mobile -->
+<div class="overlay" id="overlay"></div>
+<!-- Modal para ver detalles de venta -->
+<div class="modal" id="saleDetailModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Detalles de la Venta</h3>
+            <button type="button" class="modal-close" id="closeSaleModal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body" id="saleDetailContent">
+            <!-- El contenido se cargará dinámicamente -->
+        </div>
+    </div>
+</div>
+<script>
+    // ===================================
+    // SCRIPT PARA ADMINISTRAR VENTAS
+    // ===================================
+
+    // Toggle sidebar
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+    const overlay = document.getElementById('overlay');
+
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('active');
+      overlay.classList.toggle('active');
+      document.body.classList.toggle('sidebar-open');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('active');
+      overlay.classList.remove('active');
+      document.body.classList.remove('sidebar-open');
+    });
+
+    // Toggle user dropdown
+    const userButton = document.getElementById('userButton');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+
+    userButton.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle('active');
+    });
+
+    document.addEventListener('click', () => {
+      dropdownMenu.classList.remove('active');
+    });
+
+    dropdownMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    // Toggle navigation submenus
+    const navToggles = document.querySelectorAll('.nav-toggle');
+    navToggles.forEach(toggle => {
+      toggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = toggle.getAttribute('data-target');
+        const submenu = document.getElementById(targetId);
+        const chevron = toggle.querySelector('.nav-chevron');
+
+        navToggles.forEach(otherToggle => {
+          if (otherToggle !== toggle) {
+            const otherTargetId = otherToggle.getAttribute('data-target');
+            const otherSubmenu = document.getElementById(otherTargetId);
+            const otherChevron = otherToggle.querySelector('.nav-chevron');
+            otherSubmenu.classList.remove('active');
+            otherToggle.classList.remove('active');
+            otherChevron.style.transform = 'rotate(0deg)';
+          }
+        });
+
+        submenu.classList.toggle('active');
+        toggle.classList.toggle('active');
+        if (submenu.classList.contains('active')) {
+          chevron.style.transform = 'rotate(90deg)';
+        } else {
+          chevron.style.transform = 'rotate(0deg)';
+        }
+      });
+    });
+
+    // ===================================
+    // LÓGICA ESPECÍFICA PARA ADMINISTRAR VENTAS
+    // ===================================
+
+    // Variables globales
+    const tableBody = document.getElementById('tableBody');
+    const searchInput = document.getElementById('searchInput');
+    const sortButtons = document.querySelectorAll('.sort-button');
+    const prevPageBtn = document.getElementById('prevPage');
+    const nextPageBtn = document.getElementById('nextPage');
+    const pageNumbersContainer = document.getElementById('pageNumbers');
+    let originalRows = []; // Almacenar las filas originales de Thymeleaf
+    let tableData = [];
+    let filteredData = [];
+    let currentPage = 1;
+    const rowsPerPage = 10;
+
+    // Filtros
+    const dateFilter = document.getElementById('dateFilter');
+    const paymentFilter = document.getElementById('paymentFilter');
+
+    // ===================================
+    // FUNCIÓN PARA CAPTURAR DATOS DEL DOM
+    // ===================================
+    function captureOriginalData() {
+      const rows = document.querySelectorAll('#tableBody tr.data-row');
+      originalRows = Array.from(rows); // Guardar las filas originales
+      tableData = [];
+      rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length >= 8) {
+          const productsCell = cells[5];
+          const productsHtml = productsCell.innerHTML; // Capturamos el HTML ya renderizado por Thymeleaf
+
+          tableData.push({
+            idVenta: cells[0].textContent.trim(),
+            fecha: cells[1].textContent.trim(),
+            tipoVenta: cells[2].textContent.trim(),
+            total: cells[3].textContent.trim(),
+            idUsuario: cells[4].textContent.trim(),
+            productos: productsHtml, // Guardamos el HTML directamente
+            telefono: cells[6].textContent.trim(),
+            cliente: cells[7].textContent.trim(),
+            modalidadVenta: cells[8].textContent.trim(),
+            originalRow: row // Referencia a la fila original
+          });
+        }
+      });
+      filteredData = [...tableData];
+      console.log('Datos capturados:', tableData.length, 'filas');
+    }
+
+    // ===================================
+    // FUNCIÓN PARA RENDERIZAR LA TABLA
+    // ===================================
+    function renderTable(dataToRender) {
+      tableBody.innerHTML = '';
+      const start = (currentPage - 1) * rowsPerPage;
+      const end = start + rowsPerPage;
+      const paginatedData = dataToRender.slice(start, end);
+
+      if (paginatedData.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="10" class="no-results">No se encontraron resultados.</td></tr>';
+        return;
+      }
+
+      paginatedData.forEach(item => {
+        if (item.originalRow) {
+          // Clonar la fila original para mantener todo el HTML de Thymeleaf
+          const row = item.originalRow.cloneNode(true);
+          // Volver a insertar el HTML de productos que ya capturamos
+          const productsCell = row.querySelector('td:nth-child(6)');
+          if (productsCell) {
+            productsCell.innerHTML = item.productos; // Usamos el HTML guardado
+          }
+          tableBody.appendChild(row);
+        }
+      });
+    }
+
+    // ===================================
+    // FUNCIÓN PARA ACTUALIZAR ESTADÍSTICAS
+    // ===================================
+    // ===================================
+// FUNCIÓN PARA ACTUALIZAR ESTADÍSTICAS
+// ===================================
+function updateStats() {
+  const totalSales = filteredData.length;
+
+  // Obtener fecha actual del sistema en formato YYYY-MM-DD
+  const today = new Date();
+  const todayFormatted = today.toISOString().split('T')[0];
+
+  // Filtrar ventas de hoy
+  const todaysSales = filteredData.filter(sale => {
+    try {
+      // Convertir fecha de la venta a formato comparable
+      let saleDateFormatted;
+      if (sale.fecha.includes('/')) {
+        // Si la fecha está en formato DD/MM/YY HH:mm
+        const [datePart, timePart] = sale.fecha.split(' ');
+        const [day, month, year] = datePart.split('/');
+        // Asegurar año de 4 dígitos
+        const fullYear = year.length === 2 ? `20${year}` : year;
+        saleDateFormatted = `${fullYear}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+      } else if (sale.fecha.includes('-')) {
+        // Si ya está en formato ISO o similar
+        saleDateFormatted = sale.fecha.split('T')[0];
+      }
+
+      return saleDateFormatted === todayFormatted;
+    } catch (e) {
+      console.error('Error al procesar fecha:', e);
+      return false;
+    }
+  });
+
+  // Calcular ingresos diarios (suma de totales de ventas de hoy)
+  const dailyRevenue = todaysSales.reduce((sum, sale) => {
+    // Extraer el valor numérico del total (eliminando $ y otros caracteres)
+    const amount = parseFloat(sale.total.replace(/[^0-9.-]+/g, ''));
+    return sum + (isNaN(amount) ? 0 : amount);
+  }, 0);
+
+  const todaySalesCount = todaysSales.length;
+
+  // Actualizar la UI
+  document.getElementById('totalSales').textContent = totalSales;
+  document.getElementById('totalRevenue').textContent = `$${dailyRevenue.toFixed(2)}`;
+  document.getElementById('todaySales').textContent = todaySalesCount;
+}
+
+    // ===================================
+    // FUNCIÓN PARA APLICAR FILTROS
+    // ===================================
+    function applyFilters() {
+    filteredData = [...tableData];
+
+    // Filtro por fecha
+    const dateFilterValue = dateFilter.value;
+    if (dateFilterValue !== 'all') {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); // Normalizar a inicio del día
+
+        filteredData = filteredData.filter(item => {
+            try {
+                // Parsear fecha de la venta
+                let saleDate;
+                if (item.fecha.includes('/')) {
+                    const [datePart, timePart] = item.fecha.split(' ');
+                    const [day, month, year] = datePart.split('/');
+                    const fullYear = year.length === 2 ? `20${year}` : year;
+                    saleDate = new Date(`${fullYear}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`);
+                } else if (item.fecha.includes('-')) {
+                    saleDate = new Date(item.fecha.split('T')[0]);
+                }
+                
+                if (!saleDate) return false;
+                saleDate.setHours(0, 0, 0, 0); // Normalizar a inicio del día
+
+                switch (dateFilterValue) {
+                    case 'today':
+                        return saleDate.getTime() === today.getTime();
+                        
+                    case 'week':
+                        // Obtener inicio de semana (lunes)
+                        const dayOfWeek = today.getDay();
+                        const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1); // Ajuste para que la semana empiece en lunes
+                        const weekStart = new Date(today);
+                        weekStart.setDate(diff);
+                        weekStart.setHours(0, 0, 0, 0);
+                        return saleDate >= weekStart && saleDate <= today;
+                        
+                    case 'month':
+                        const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+                        return saleDate >= monthStart && saleDate <= today;
+                        
+                    default:
+                        return true;
+                }
+            } catch (e) {
+                console.error('Error procesando fecha:', e);
+                return false;
+            }
+        });
+    }
+
+    // Resto del código de applyFilters() permanece igual...
+    // Filtro por tipo de venta
+    if (paymentFilter.value !== 'all') {
+        filteredData = filteredData.filter(item =>
+            item.tipoVenta.toLowerCase().includes(paymentFilter.value.toLowerCase())
+        );
+    }
+
+    // Aplicar búsqueda si hay texto
+    if (searchInput.value.trim() !== '') {
+        const searchTerm = searchInput.value.toLowerCase();
+        filteredData = filteredData.filter(item =>
+            Object.values(item).some(value =>
+                String(value).toLowerCase().includes(searchTerm)
+            )
+        );
+    }
+
+    currentPage = 1;
+    renderTable(filteredData);
+    updatePaginationControls();
+    updateStats();
+}
+
+    // Event listeners para filtros
+    dateFilter.addEventListener('change', applyFilters);
+    paymentFilter.addEventListener('change', applyFilters);
+
+    // Búsqueda
+    searchInput.addEventListener('input', applyFilters);
+
+    // ===================================
+    // FUNCIÓN PARA ACTUALIZAR CONTROLES DE PAGINACIÓN
+    // ===================================
+    function updatePaginationControls() {
+      const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+      pageNumbersContainer.innerHTML = '';
+      prevPageBtn.disabled = currentPage === 1;
+      nextPageBtn.disabled = currentPage === totalPages || totalPages === 0;
+
+      for (let i = 1; i <= totalPages; i++) {
+        const pageBtn = document.createElement('button');
+        pageBtn.classList.add('page-number-button');
+        pageBtn.textContent = i;
+        if (i === currentPage) {
+          pageBtn.classList.add('active');
+        }
+        pageBtn.addEventListener('click', () => {
+          currentPage = i;
+          renderTable(filteredData);
+          updatePaginationControls();
+        });
+        pageNumbersContainer.appendChild(pageBtn);
+      }
+    }
+
+    // ===================================
+    // ORDENAMIENTO DE COLUMNAS
+    // ===================================
+    sortButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const column = button.parentElement.getAttribute('data-column');
+        let direction = button.getAttribute('data-sort-direction');
+
+        // Resetear otros botones
+        sortButtons.forEach(otherButton => {
+          if (otherButton !== button) {
+            otherButton.setAttribute('data-sort-direction', 'none');
+            otherButton.querySelector('.sort-icon').innerHTML =
+              '<polyline points="7 10 12 15 17 10"></polyline><polyline points="7 14 12 9 17 14"></polyline>';
+          }
+        });
+
+        // Cambiar dirección
+        if (direction === 'asc') {
+          direction = 'desc';
+          button.querySelector('.sort-icon').innerHTML = '<polyline points="7 14 12 9 17 14"></polyline>';
+        } else if (direction === 'desc') {
+          direction = 'none';
+          button.querySelector('.sort-icon').innerHTML =
+            '<polyline points="7 10 12 15 17 10"></polyline><polyline points="7 14 12 9 17 14"></polyline>';
+        } else {
+          direction = 'asc';
+          button.querySelector('.sort-icon').innerHTML = '<polyline points="7 10 12 15 17 10"></polyline>';
+        }
+        button.setAttribute('data-sort-direction', direction);
+
+        // Ordenar datos
+        if (direction !== 'none') {
+          filteredData.sort((a, b) => {
+            let valA = String(a[column]).toLowerCase();
+            let valB = String(b[column]).toLowerCase();
+
+            // Manejo especial para números y fechas
+            if (column === 'total') {
+              valA = parseFloat(valA.replace(/[^0-9.-]+/g, '')) || 0;
+              valB = parseFloat(valB.replace(/[^0-9.-]+/g, '')) || 0;
+            } else if (column === 'fecha') {
+              try {
+                if (valA.includes('/')) {
+                  const partsA = valA.split('/');
+                  const yearA = partsA[2].length === 2 ? '20' + partsA[2] : partsA[2];
+                  valA = new Date(yearA, partsA[1] - 1, partsA[0]);
+                } else {
+                  valA = new Date(valA);
+                }
+                if (valB.includes('/')) {
+                  const partsB = valB.split('/');
+                  const yearB = partsB[2].length === 2 ? '20' + partsB[2] : partsB[2];
+                  valB = new Date(yearB, partsB[1] - 1, partsB[0]);
+                } else {
+                  valB = new Date(valB);
+                }
+              } catch (e) {
+                valA = 0;
+                valB = 0;
+              }
+            } else if (column === 'idVenta' || column === 'idUsuario') {
+              valA = parseInt(valA) || 0;
+              valB = parseInt(valB) || 0;
+            }
+
+            if (valA < valB) return direction === 'asc' ? -1 : 1;
+            if (valA > valB) return direction === 'asc' ? 1 : -1;
+            return 0;
+          });
+        } else {
+          applyFilters(); // Volver al orden original con filtros
+          return;
+        }
+
+        currentPage = 1;
+        renderTable(filteredData);
+        updatePaginationControls();
+      });
+    });
+
+    // ===================================
+    // CONTROLES DE PAGINACIÓN
+    // ===================================
+    prevPageBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderTable(filteredData);
+        updatePaginationControls();
+      }
+    });
+
+    nextPageBtn.addEventListener('click', () => {
+      const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderTable(filteredData);
+        updatePaginationControls();
+      }
+    });
+
+    // ===================================
+    // FUNCIONES ESPECÍFICAS DE VENTAS
+    // ===================================
+    function viewSaleDetails(saleId) {
+      console.log('Ver detalles de venta:', saleId);
+      // Aquí deberías hacer una llamada AJAX para obtener los detalles de la venta
+      // y luego poblar el modal con esa información.
+      // Por ahora, solo mostramos el modal.
+      document.getElementById('saleDetailModal').style.display = 'block';
+      overlay.classList.add('active'); // Activar overlay al abrir modal
+      document.body.classList.add('modal-open'); // Bloquear scroll del body
+    }
+
+    function printSale(saleId) {
+      console.log('Imprimir venta:', saleId);
+      window.open(`/venta/imprimir/${saleId}`, '_blank');
+    }
+
+    function confirmDelete(event, deleteUrl) {
+      event.preventDefault();
+      const isConfirmed = confirm('¿Estás seguro de que deseas eliminar esta venta? Esta acción no se puede deshacer.');
+      if (isConfirmed) {
+        const processedUrl = deleteUrl
+          .replace(/&amp;/g, '&')
+          .replace(/&#x2F;/g, '/');
+        window.location.href = processedUrl;
+      }
+      return false;
+    }
+
+    // ===================================
+    // FUNCIONALIDAD DEL MODAL
+    // ===================================
+    const saleDetailModal = document.getElementById('saleDetailModal');
+    const closeSaleModal = document.getElementById('closeSaleModal');
+
+    closeSaleModal.addEventListener('click', () => {
+      saleDetailModal.style.display = 'none';
+      overlay.classList.remove('active'); // Desactivar overlay al cerrar modal
+      document.body.classList.remove('modal-open'); // Habilitar scroll del body
+    });
+
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay && saleDetailModal.style.display === 'block') {
+        saleDetailModal.style.display = 'none';
+        overlay.classList.remove('active');
+        document.body.classList.remove('modal-open');
+      }
+    });
+
+    // Hacer las funciones globales para que Thymeleaf pueda acceder a ellas
+    window.viewSaleDetails = viewSaleDetails;
+    window.printSale = printSale;
+    window.confirmDelete = confirmDelete;
+
+    // ===================================
+    // INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // ===================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Esperar un poco para asegurar que Thymeleaf haya renderizado
+      setTimeout(() => {
+        captureOriginalData();
+        renderTable(filteredData);
+        updatePaginationControls();
+        updateStats();
+      }, 100);
+    });
+</script>
+</body>
+</html>

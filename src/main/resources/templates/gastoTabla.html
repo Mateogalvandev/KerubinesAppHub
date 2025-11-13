@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerubines App - Administrar Gastos</title>
+    <link rel="stylesheet" th:href="@{/css/productoStyle.css}">
+    <link rel="stylesheet" th:href="@{/css/ventaTabla.css}">
+    <link rel="stylesheet" th:href="@{/css/ventaTabla-modern.css}">
+    <style>
+        /* ESTILOS ESPECÍFICOS PARA TABLA DE GASTOS */
+        .gastos-table-container {
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .gastos-table {
+            margin: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .gastos-table thead th {
+            background: #f8fafc;
+            color: #374151;
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            text-align: left;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .gastos-table tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: middle;
+            font-size: 0.875rem;
+            color: #374151;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Definición específica de anchos para columnas de gastos */
+        .gastos-table th:nth-child(1),
+        .gastos-table td:nth-child(1) { /* ID Gasto */
+            width: 8%;
+            text-align: center;
+        }
+
+        .gastos-table th:nth-child(2),
+        .gastos-table td:nth-child(2) { /* Nombre del Gasto */
+            width: 15%;
+            text-align: left;
+        }
+
+        .gastos-table th:nth-child(3),
+        .gastos-table td:nth-child(3) { /* Categoría */
+            width: 12%;
+            text-align: center;
+        }
+
+        .gastos-table th:nth-child(4),
+        .gastos-table td:nth-child(4) { /* Descripción */
+            width: 20%;
+            text-align: left;
+        }
+
+        .gastos-table th:nth-child(5),
+        .gastos-table td:nth-child(5) { /* Costo */
+            width: 10%;
+            text-align: right;
+        }
+
+        .gastos-table th:nth-child(6),
+        .gastos-table td:nth-child(6) { /* Cantidad */
+            width: 10%;
+            text-align: center;
+        }
+
+        .gastos-table th:nth-child(7),
+        .gastos-table td:nth-child(7) { /* Fecha */
+            width: 10%;
+            text-align: center;
+        }
+
+        .gastos-table th:nth-child(8),
+        .gastos-table td:nth-child(8) { /* Acciones */
+            width: 15%;
+            text-align: center;
+        }
+
+        /* Asegurar que las filas alternen correctamente */
+        .gastos-table tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        .gastos-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        /* Badge para categorías */
+        .gasto-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* Botones de acción */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 6px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            transition: all 0.15s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-edit {
+            color: #f59e0b;
+        }
+
+        .btn-edit:hover {
+            background: #fef3c7;
+            border-color: #fde68a;
+        }
+
+        .btn-delete {
+            color: #ef4444;
+        }
+
+        .btn-delete:hover {
+            background: #fee2e2;
+            border-color: #fecaca;
+        }
+    </style>
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+    <div class="header-left">
+        <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <h1 class="logo"><a href="/">Kerubines App</a></h1>
+    </div>
+    <div class="header-right">
+        <div class="user-menu">
+            <button class="user-button" id="userButton">
+                <svg class="user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6,9 12,15 18,9"></polyline>
+                </svg>
+            </button>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <form action="/logout" method="post" style="margin: 0; padding: 0;">
+                    <button type="submit" class="dropdown-item logout">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16,17 21,12 16,7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        Cerrar Sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+        <!-- Venta Section -->
+        <div class="nav-section">
+            <button class="nav-item nav-toggle" data-target="ventaSubmenu">
+                <div class="nav-item-content">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3h18v18H3zM9 9h6v6H9z"></path>
+                    </svg>
+                    <span>Venta</span>
+                </div>
+                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9,18 15,12 9,6"></polyline>
+                </svg>
+            </button>
+            <div class="nav-submenu" id="ventaSubmenu">
+                <a href="#" class="nav-subitem" th:href="@{/venta/crear}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Crear
+                </a>
+                <a href="#" class="nav-subitem" th:href="@{/venta/administrar}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                    Administrar
+                </a>
+            </div>
+        </div>
+        <!-- Usuarios Section -->
+        <div class="nav-section">
+            <button class="nav-item nav-toggle" data-target="usuariosSubmenu">
+                <div class="nav-item-content">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Usuarios</span>
+                </div>
+                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9,18 15,12 9,6"></polyline>
+                </svg>
+            </button>
+            <div class="nav-submenu" id="usuariosSubmenu">
+                <a href="#" class="nav-subitem" th:href="@{/registro}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Crear
+                </a>
+                <a href="#" class="nav-subitem" th:href="@{/usuarios/administrar}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                    Administrar
+                </a>
+            </div>
+        </div>
+        <!-- Productos Section -->
+        <div class="nav-section">
+            <button class="nav-item nav-toggle" data-target="productosSubmenu">
+                <div class="nav-item-content">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span>Productos</span>
+                </div>
+                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9,18 15,12 9,6"></polyline>
+                </svg>
+            </button>
+            <div class="nav-submenu" id="productosSubmenu">
+                <a href="#" class="nav-subitem active" th:href="@{/productos/crear}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Crear
+                </a>
+                <a href="#" class="nav-subitem" th:href="@{/productos/administrar}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                    Administrar
+                </a>
+            </div>
+        </div>
+
+        <!-- Gastos Section -->
+        <div class="nav-section">
+            <button class="nav-item nav-toggle" data-target="gastosSubmenu">
+                <div class="nav-item-content">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 12h.01"></path>
+                        <path d="M2 10h20"></path>
+                    </svg>
+                    <span>Gastos</span>
+                </div>
+                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9,18 15,12 9,6"></polyline>
+                </svg>
+            </button>
+            <div class="nav-submenu" id="gastosSubmenu">
+                <a href="#" class="nav-subitem" th:href="@{/gastos/crear}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Crear
+                </a>
+                <a href="#" class="nav-subitem" th:href="@{/gastos/administrar}">
+                    <svg class="nav-subicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                    Administrar
+                </a>
+            </div>
+        </div>
+    </nav>
+</aside>
+
+<!-- Contenido principal -->
+<main class="main-content" id="mainContent">
+    <div class="container-fluid">
+        <div class="page-header">
+            <div class="page-title-section">
+                <h2 class="page-title">Administración de Gastos</h2>
+                <p class="page-subtitle">Gestiona y supervisa todos los gastos registrados en el sistema.</p>
+            </div>
+            <div class="page-actions">
+                <a href="#" th:href="@{/gastos/crear}" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Nuevo Gasto
+                </a>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3h18v18H3zM9 9h6v6H9z"></path>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number" id="totalGastos">0</h3>
+                    <p class="stat-label">Total Gastos</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number" id="totalCosto">$0.00</h3>
+                    <p class="stat-label">Gastos del Mes</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number" id="todayGastos">0</h3>
+                    <p class="stat-label">Gastos Hoy</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filters-container">
+            <div class="filter-group">
+                <label for="dateFilter">Filtrar por fecha:</label>
+                <select id="dateFilter" class="filter-select">
+                    <option value="all">Todos</option>
+                    <option value="today">Hoy</option>
+                    <option value="week">Esta semana</option>
+                    <option value="month">Este mes</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="categoriaFilter">Categoría:</label>
+                <select id="categoriaFilter" class="filter-select">
+                    <option value="all">Todas las categorías</option>
+                    <option th:each="categoria : ${categorias}" th:value="${categoria}" th:text="${categoria}"></option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Barra de búsqueda -->
+        <div class="search-bar-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar por ID, descripción, categoría o usuario...">
+            <button class="search-button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Tabla -->
+        <div class="table-container">
+            <div class="table-header">
+                <h6>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+                        <path d="M3 3h18v18H3zM9 9h6v6H9z"></path>
+                    </svg>
+                    Registro de Gastos
+                </h6>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                    <tr>
+                        <th data-column="nombreGasto">
+                            Nombre del Gasto
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="categoria">
+                            Categoría
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="descripcion">
+                            Descripción
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="costo">
+                            Costo
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="cantidad">
+                            Cantidad
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th data-column="fechaGasto">
+                            Fecha
+                            <button class="sort-button" data-sort-direction="none">
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <polyline points="7 14 12 9 17 14"></polyline>
+                                </svg>
+                            </button>
+                        </th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    <tr th:each="gasto : ${gastoTabla}" class="data-row">
+                        <td th:text="${gasto.nombreGasto}">Nombre</td>
+                        <td>
+                            <span class="gasto-badge" th:text="${gasto.categoria}">Categoría</span>
+                        </td>
+                        <td th:text="${gasto.descripcion}">Descripción</td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(gasto.costo, 1, 2)}">Costo</td>
+                        <td th:text="${gasto.cantidad}">Cantidad</td>
+                        <td class="sale-date" th:text="${#temporals.format(gasto.fechaGasto, 'dd/MM/yy')}">Fecha</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a th:href="@{/gastos/editar/{id}(id=${gasto.idGasto})}" class="action-btn btn-edit" data-tooltip="Editar">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                </a>
+                                <a th:href="@{/gastos/eliminar/{id}(id=${gasto.idGasto})}" class="action-btn btn-delete"
+                                   onclick="return confirm('¿Seguro deseas eliminar este gasto?');" data-tooltip="Eliminar">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 6h18"></path>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Paginación -->
+        <div class="pagination-container">
+            <button class="pagination-button" id="prevPage">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                Anterior
+            </button>
+            <div class="page-numbers" id="pageNumbers"></div>
+            <button class="pagination-button" id="nextPage">
+                Siguiente
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </div>
+    </div>
+</main>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+
+        // Crear overlay dinámicamente si no existe
+        let overlay = document.getElementById('overlay');
+        if (!overlay) {
+            overlay = document.createElement("div");
+            overlay.id = "overlay";
+            overlay.classList.add("overlay");
+            document.body.appendChild(overlay);
+        }
+
+        // Sidebar toggle
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        // Submenús dinámicos
+        document.querySelectorAll('.nav-toggle').forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                const targetId = toggle.getAttribute('data-target');
+                const submenu = document.getElementById(targetId);
+                const chevron = toggle.querySelector('.nav-chevron');
+
+                // Cerrar otros submenús
+                document.querySelectorAll('.nav-submenu.active').forEach(openSubmenu => {
+                    if (openSubmenu !== submenu) {
+                        openSubmenu.classList.remove('active');
+                        const openToggle = document.querySelector(`[data-target="${openSubmenu.id}"]`);
+                        if (openToggle) {
+                            openToggle.classList.remove('active');
+                            const openChevron = openToggle.querySelector('.nav-chevron');
+                            if (openChevron) openChevron.style.transform = '';
+                        }
+                    }
+                });
+
+                // Alternar submenu actual
+                submenu.classList.toggle('active');
+                toggle.classList.toggle('active');
+                chevron.style.transform = submenu.classList.contains('active') ? 'rotate(90deg)' : '';
+            });
+        });
+
+        // Activar el submenú Gastos y marcar Administrar como activo
+        const gastosToggle = document.querySelector('[data-target="gastosSubmenu"]');
+        const gastosSubmenu = document.getElementById('gastosSubmenu');
+        const gastosChevron = gastosToggle.querySelector('.nav-chevron');
+
+        if (gastosSubmenu && gastosToggle) {
+            gastosSubmenu.classList.add('active');
+            gastosToggle.classList.add('active');
+            gastosChevron.style.transform = 'rotate(90deg)';
+        }
+
+        const administrarItem = document.querySelector('a[th\\:href*="/gastos/administrar"]');
+        if (administrarItem) {
+            administrarItem.classList.add('active');
+        }
+    });
+
+    // ===================================
+    // LÓGICA ESPECÍFICA PARA ADMINISTRAR GASTOS
+    // ===================================
+
+    // Variables globales
+    const tableBody = document.getElementById('tableBody');
+    const searchInput = document.getElementById('searchInput');
+    const sortButtons = document.querySelectorAll('.sort-button');
+    const prevPageBtn = document.getElementById('prevPage');
+    const nextPageBtn = document.getElementById('nextPage');
+    const pageNumbersContainer = document.getElementById('pageNumbers');
+    const dateFilter = document.getElementById('dateFilter');
+    const categoriaFilter = document.getElementById('categoriaFilter');
+
+    let originalRows = [];
+    let tableData = [];
+    let filteredData = [];
+    let currentPage = 1;
+    const rowsPerPage = 10;
+
+    // Función para capturar datos originales
+    function captureOriginalData() {
+        const rows = document.querySelectorAll('#tableBody tr.data-row');
+        originalRows = Array.from(rows);
+        tableData = [];
+
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length >= 8) {
+                tableData.push({
+                    idGasto: cells[0].textContent.trim(),
+                    nombreGasto: cells[1].textContent.trim(),
+                    categoria: cells[2].textContent.trim(),
+                    descripcion: cells[3].textContent.trim(),
+                    costo: cells[4].textContent.trim(),
+                    cantidad: cells[5].textContent.trim(),
+                    fechaGasto: cells[6].textContent.trim(),
+                    originalRow: row
+                });
+            }
+        });
+
+        filteredData = [...tableData];
+        console.log('Datos capturados:', tableData.length, 'filas');
+    }
+
+    // Función para renderizar la tabla
+    function renderTable(dataToRender) {
+        tableBody.innerHTML = '';
+        const start = (currentPage - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+        const paginatedData = dataToRender.slice(start, end);
+
+        if (paginatedData.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="8" class="no-results">No se encontraron resultados.</td></tr>';
+            return;
+        }
+
+        paginatedData.forEach(item => {
+            if (item.originalRow) {
+                const row = item.originalRow.cloneNode(true);
+                tableBody.appendChild(row);
+            }
+        });
+    }
+
+    // Función para actualizar estadísticas
+    function updateStats() {
+        const totalGastos = filteredData.length;
+
+        // Obtener fecha actual
+        const today = new Date();
+        const todayFormatted = today.toISOString().split('T')[0];
+        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        const firstDayOfMonthFormatted = firstDayOfMonth.toISOString().split('T')[0];
+
+        // Filtrar gastos de hoy
+        const todaysGastos = filteredData.filter(gasto => {
+            try {
+                let gastoDateFormatted;
+                if (gasto.fechaGasto.includes('/')) {
+                    const [datePart, timePart] = gasto.fechaGasto.split(' ');
+                    const [day, month, year] = datePart.split('/');
+                    const fullYear = year.length === 2 ? `20${year}` : year;
+                    gastoDateFormatted = `${fullYear}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+                } else if (gasto.fechaGasto.includes('-')) {
+                    gastoDateFormatted = gasto.fechaGasto.split('T')[0];
+                }
+                return gastoDateFormatted === todayFormatted;
+            } catch (e) {
+                console.error('Error al procesar fecha:', e);
+                return false;
+            }
+        });
+
+        // Filtrar gastos del mes
+        const monthGastos = filteredData.filter(gasto => {
+            try {
+                let gastoDateFormatted;
+                if (gasto.fechaGasto.includes('/')) {
+                    const [datePart, timePart] = gasto.fechaGasto.split(' ');
+                    const [day, month, year] = datePart.split('/');
+                    const fullYear = year.length === 2 ? `20${year}` : year;
+                    gastoDateFormatted = `${fullYear}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+                } else if (gasto.fechaGasto.includes('-')) {
+                    gastoDateFormatted = gasto.fechaGasto.split('T')[0];
+                }
+                return gastoDateFormatted >= firstDayOfMonthFormatted && gastoDateFormatted <= todayFormatted;
+            } catch (e) {
+                console.error('Error al procesar fecha:', e);
+                return false;
+            }
+        });
+
+        // Calcular costos
+        const monthCost = monthGastos.reduce((sum, gasto) => {
+            const amount = parseFloat(gasto.costo.replace(/[^0-9.-]+/g, ''));
+            return sum + (isNaN(amount) ? 0 : amount);
+        }, 0);
+
+        const todayGastosCount = todaysGastos.length;
+
+        // Actualizar la UI
+        document.getElementById('totalGastos').textContent = totalGastos;
+        document.getElementById('totalCosto').textContent = `$${monthCost.toFixed(2)}`;
+        document.getElementById('todayGastos').textContent = todayGastosCount;
+    }
+
+    // Función para aplicar filtros
+    function applyFilters() {
+        filteredData = [...tableData];
+
+        // Filtro por fecha
+        const dateFilterValue = dateFilter.value;
+        if (dateFilterValue !== 'all') {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            filteredData = filteredData.filter(item => {
+                try {
+                    let saleDate;
+                    if (item.fechaGasto.includes('/')) {
+                        const [datePart, timePart] = item.fechaGasto.split(' ');
+                        const [day, month, year] = datePart.split('/');
+                        const fullYear = year.length === 2 ? `20${year}` : year;
+                        saleDate = new Date(`${fullYear}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`);
+                    } else if (item.fechaGasto.includes('-')) {
+                        saleDate = new Date(item.fechaGasto.split('T')[0]);
+                    }
+
+                    if (!saleDate) return false;
+                    saleDate.setHours(0, 0, 0, 0);
+
+                    switch (dateFilterValue) {
+                        case 'today':
+                            return saleDate.getTime() === today.getTime();
+
+                        case 'week':
+                            const dayOfWeek = today.getDay();
+                            const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+                            const weekStart = new Date(today);
+                            weekStart.setDate(diff);
+                            weekStart.setHours(0, 0, 0, 0);
+                            return saleDate >= weekStart && saleDate <= today;
+
+                        case 'month':
+                            const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+                            return saleDate >= monthStart && saleDate <= today;
+
+                        default:
+                            return true;
+                    }
+                } catch (e) {
+                    console.error('Error procesando fecha:', e);
+                    return false;
+                }
+            });
+        }
+
+        // Filtro por categoría
+        if (categoriaFilter.value !== 'all') {
+            filteredData = filteredData.filter(item =>
+                item.categoria.toLowerCase().includes(categoriaFilter.value.toLowerCase())
+            );
+        }
+
+        // Aplicar búsqueda si hay texto
+        if (searchInput.value.trim() !== '') {
+            const searchTerm = searchInput.value.toLowerCase();
+            filteredData = filteredData.filter(item =>
+                Object.values(item).some(value =>
+                    String(value).toLowerCase().includes(searchTerm)
+                )
+            );
+        }
+
+        currentPage = 1;
+        renderTable(filteredData);
+        updatePaginationControls();
+        updateStats();
+    }
+
+    // Función para actualizar controles de paginación
+    function updatePaginationControls() {
+        const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+        pageNumbersContainer.innerHTML = '';
+        prevPageBtn.disabled = currentPage === 1;
+        nextPageBtn.disabled = currentPage === totalPages || totalPages === 0;
+
+        for (let i = 1; i <= totalPages; i++) {
+            const pageBtn = document.createElement('button');
+            pageBtn.classList.add('page-number-button');
+            pageBtn.textContent = i;
+            if (i === currentPage) {
+                pageBtn.classList.add('active');
+            }
+            pageBtn.addEventListener('click', () => {
+                currentPage = i;
+                renderTable(filteredData);
+                updatePaginationControls();
+            });
+            pageNumbersContainer.appendChild(pageBtn);
+        }
+    }
+
+    // Ordenamiento de columnas
+    sortButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const column = button.parentElement.getAttribute('data-column');
+            let direction = button.getAttribute('data-sort-direction');
+
+            // Resetear otros botones
+            sortButtons.forEach(otherButton => {
+                if (otherButton !== button) {
+                    otherButton.setAttribute('data-sort-direction', 'none');
+                    otherButton.querySelector('.sort-icon').innerHTML =
+                        '<polyline points="7 10 12 15 17 10"></polyline><polyline points="7 14 12 9 17 14"></polyline>';
+                }
+            });
+
+            // Cambiar dirección
+            if (direction === 'asc') {
+                direction = 'desc';
+                button.querySelector('.sort-icon').innerHTML = '<polyline points="7 14 12 9 17 14"></polyline>';
+            } else if (direction === 'desc') {
+                direction = 'none';
+                button.querySelector('.sort-icon').innerHTML =
+                    '<polyline points="7 10 12 15 17 10"></polyline><polyline points="7 14 12 9 17 14"></polyline>';
+            } else {
+                direction = 'asc';
+                button.querySelector('.sort-icon').innerHTML = '<polyline points="7 10 12 15 17 10"></polyline>';
+            }
+            button.setAttribute('data-sort-direction', direction);
+
+            // Ordenar datos
+            if (direction !== 'none') {
+                filteredData.sort((a, b) => {
+                    let valA = String(a[column]).toLowerCase();
+                    let valB = String(b[column]).toLowerCase();
+
+                    // Manejo especial para números
+                    if (column === 'costo') {
+                        valA = parseFloat(valA.replace(/[^0-9.-]+/g, '')) || 0;
+                        valB = parseFloat(valB.replace(/[^0-9.-]+/g, '')) || 0;
+                    } else if (column === 'fechaGasto') {
+                        try {
+                            if (valA.includes('/')) {
+                                const partsA = valA.split('/');
+                                const yearA = partsA[2].length === 2 ? '20' + partsA[2] : partsA[2];
+                                valA = new Date(yearA, partsA[1] - 1, partsA[0]);
+                            } else {
+                                valA = new Date(valA);
+                            }
+                            if (valB.includes('/')) {
+                                const partsB = valB.split('/');
+                                const yearB = partsB[2].length === 2 ? '20' + partsB[2] : partsB[2];
+                                valB = new Date(yearB, partsB[1] - 1, partsB[0]);
+                            } else {
+                                valB = new Date(valB);
+                            }
+                        } catch (e) {
+                            valA = 0;
+                            valB = 0;
+                        }
+                    } else if (column === 'idGasto') {
+                        valA = parseInt(valA) || 0;
+                        valB = parseInt(valB) || 0;
+                    }
+
+                    if (valA < valB) return direction === 'asc' ? -1 : 1;
+                    if (valA > valB) return direction === 'asc' ? 1 : -1;
+                    return 0;
+                });
+            } else {
+                applyFilters(); // Volver al orden original con filtros
+                return;
+            }
+
+            currentPage = 1;
+            renderTable(filteredData);
+            updatePaginationControls();
+        });
+    });
+
+    // Controles de paginación
+    prevPageBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
+            renderTable(filteredData);
+            updatePaginationControls();
+        }
+    });
+
+    nextPageBtn.addEventListener('click', () => {
+        const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+        if (currentPage < totalPages) {
+            currentPage++;
+            renderTable(filteredData);
+            updatePaginationControls();
+        }
+    });
+
+    // Event listeners para filtros
+    dateFilter.addEventListener('change', applyFilters);
+    categoriaFilter.addEventListener('change', applyFilters);
+    searchInput.addEventListener('input', applyFilters);
+
+    // Inicialización al cargar la página
+    setTimeout(() => {
+        captureOriginalData();
+        renderTable(filteredData);
+        updatePaginationControls();
+        updateStats();
+    }, 100);
+</script>
+</body>
+</html>
